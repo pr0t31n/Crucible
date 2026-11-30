@@ -1,6 +1,6 @@
 """Crucible v2 Engagement Merger — standalone tool.
 
-Scans a folder for Crucible v2 exports, legacy exports, and Nessus
+Scans a folder for Crucible v2 exports, legacy exports, Nessus, and OpenVAS
 files, then merges everything into a single unified Crucible v2 engagement.
 """
 
@@ -30,6 +30,7 @@ _TOOL_NATIVE_SCOPE = {
     "isotope": "file", "aether": "wifi", "aether_b": "bluetooth",
     "aether_z": "zigbee", "aether_u": "uwb", "authprobe": "external",
     "nessus": "external",
+    "openvas": "external",
 }
 
 _TOOL_KEY_MAP = {
@@ -156,6 +157,125 @@ _NESSUS_RISK_MAP = {
     "low": "LOW", "none": "INFO", "info": "INFO", "informational": "INFO",
 }
 
+_OPENVAS_TITLE_MAP = {
+    "HTTP Strict-Transport-Security Header Missing":
+        "Missing Security Header: Strict-Transport-Security",
+    "HSTS Missing From HTTPS Server":
+        "Missing Security Header: Strict-Transport-Security",
+    "HTTP Missing Strict-Transport-Security Header":
+        "Missing Security Header: Strict-Transport-Security",
+    "Missing 'X-Frame-Options' Header":
+        "Missing Security Header: X-Frame-Options",
+    "HTTP Missing X-Frame-Options Header":
+        "Missing Security Header: X-Frame-Options",
+    "Missing 'X-Content-Type-Options' Header":
+        "Missing Security Header: X-Content-Type-Options",
+    "HTTP Missing X-Content-Type-Options Header":
+        "Missing Security Header: X-Content-Type-Options",
+    "Missing 'Content-Security-Policy' Header":
+        "Missing Security Header: Content-Security-Policy",
+    "HTTP Missing Content-Security-Policy Header":
+        "Missing Security Header: Content-Security-Policy",
+    "SSL/TLS: Certificate Expired":
+        "SSL/TLS Certificate: Expired",
+    "SSL/TLS: Certificate Signed Using A Weak Signature Algorithm":
+        "SSL/TLS Certificate: Weak Signature Algorithm",
+    "SSL/TLS: Untrusted Certificate Presented by Server":
+        "SSL/TLS Certificate: Untrusted",
+    "SSL/TLS: Certificate Hostname Mismatch":
+        "SSL/TLS Certificate: Hostname Mismatch",
+    "SSL/TLS: Server Certificate / Certificate in Chain with RSA Key with less than 2048 bits":
+        "SSL/TLS Certificate: Short Key Length",
+    "SSL/TLS: Deprecated SSLv2 and SSLv3 Protocol Detection":
+        "SSL/TLS Vulnerability: SSLv2/SSLv3 is Deprecated",
+    "SSL/TLS: Deprecated TLSv1.0 and TLSv1.1 Protocol Detection":
+        "SSL/TLS Vulnerability: TLSv1.0/TLSv1.1 is Deprecated",
+    "SSL/TLS: Diffie-Hellman Key Exchange Insufficient DH Group Strength Vulnerability":
+        "SSL/TLS Vulnerability: LOGJAM",
+    "SSL/TLS: Report Weak Cipher Suites":
+        "SSL/TLS Ciphers: Weak Cipher Suites",
+    "SSL/TLS: Report Medium Cipher Suites":
+        "SSL/TLS Ciphers: Medium Strength Cipher Suites",
+    "SSL/TLS: RSA Temporary Key Handling 'FREAK' Vulnerability":
+        "SSL/TLS Vulnerability: FREAK",
+    "SSL/TLS: OpenSSL CCS Man in the Middle Security Bypass Vulnerability":
+        "SSL/TLS Vulnerability: OpenSSL CCS Injection",
+    "SSL/TLS: 'POODLE' SSLv3 Protocol CBC Mode MitM":
+        "SSL/TLS Vulnerability: POODLE",
+    "SSL/TLS: SWEET32 Birthday Attack Vulnerability":
+        "SSL/TLS Vulnerability: SWEET32",
+    "SSL/TLS: DROWN Vulnerability":
+        "SSL/TLS Vulnerability: DROWN",
+    "SSL/TLS: Report Anonymous Cipher Suites":
+        "SSL/TLS Ciphers: Anonymous Cipher Suites",
+    "SSL/TLS: RC4 Cipher Suites Supported":
+        "SSL/TLS Ciphers: Obsolete Cipher — RC4",
+    "SSL/TLS: Self-Signed Certificate Detected":
+        "SSL/TLS Certificate: Self-Signed",
+    "SMB Signing not required":
+        "SMB Vulnerability: SMB Signing Not Required",
+    "Microsoft SMB Signing Disabled":
+        "SMB Vulnerability: SMB Signing Not Enabled",
+    "SMB/CIFS Server Detection":
+        "SMB Service Detected",
+    "SMBv1 Protocol Detection":
+        "SMB Vulnerability: SMBv1 Enabled",
+    "SSH Terrapin Attack (CVE-2023-48795)":
+        "SSH Vulnerability: Terrapin",
+    "SSH Server CBC Mode Ciphers Enabled":
+        "SSH Vulnerability: CBC Mode Ciphers Enabled",
+    "SSH Weak Encryption Algorithms Supported":
+        "SSH Vulnerability: Weak Encryption Algorithms",
+    "SSH Weak Key Exchange (KEX) Algorithm(s) Supported":
+        "SSH Vulnerability: Weak Key Exchange",
+    "SSH Weak MAC Algorithm(s) Supported":
+        "SSH Vulnerability: Weak MAC Algorithms",
+    "EternalBlue / MS17-010 Remote Code Execution Vulnerability":
+        "RCE: MS17-010 (EternalBlue)(EternalRomance)(WannaCry)",
+    "Microsoft Windows SMB Server Multiple Vulnerabilities (MS17-010)":
+        "RCE: MS17-010 (EternalBlue)(EternalRomance)(WannaCry)",
+    "Microsoft SQL Server End Of Life Detection":
+        "EOL Software: Microsoft SQL Server",
+    "OS End Of Life Detection":
+        "EOL Operating System: Unsupported OS",
+    "LDAP: Anonymous Bind Allowed":
+        "LDAP Vulnerability: Anonymous Bind",
+    "NTP: Monlist Query Response Amplification":
+        "NTP Vulnerability: Monlist Amplification",
+    "SNMP Agent Default Community Name (public)":
+        "SNMP Vulnerability: Default Community String",
+    "FTP Unencrypted Cleartext Login":
+        "FTP Vulnerability: Cleartext Credentials",
+    "Telnet Unencrypted Cleartext Login":
+        "Telnet Vulnerability: Cleartext Protocol",
+    "Default Credentials Detection":
+        "Default Credentials Detected",
+}
+_OPENVAS_TITLE_MAP_LOWER = {k.lower(): v for k, v in _OPENVAS_TITLE_MAP.items()}
+
+_OPENVAS_SCANNER_NVTS = {
+    "1.3.6.1.4.1.25623.1.0.51662",
+    "1.3.6.1.4.1.25623.1.0.103585",
+    "1.3.6.1.4.1.25623.1.0.10267",
+    "1.3.6.1.4.1.25623.1.0.10263",
+    "1.3.6.1.4.1.25623.1.0.10330",
+}
+
+def _openvas_cvss_to_risk(cvss):
+    try:
+        score = float(cvss)
+    except (TypeError, ValueError):
+        return "INFO"
+    if score >= 9.0:
+        return "CRITICAL"
+    if score >= 7.0:
+        return "HIGH"
+    if score >= 4.0:
+        return "MEDIUM"
+    if score > 0.0:
+        return "LOW"
+    return "INFO"
+
 _INTEL_FILES = [
     "structure_map.json", "access_matrix.json", "authentication_status.json",
     "target_profile.json", "api_map.json", "api_inventory.json",
@@ -224,6 +344,9 @@ class EngagementMerger:
                 elif low.endswith(".nessus"):
                     sources.append(MergeSource("nessus_xml", fp))
                     self._log(f"  Found Nessus XML: {fp.name}")
+                elif low.endswith(".xml") and self._is_openvas_xml(fp):
+                    sources.append(MergeSource("openvas_xml", fp))
+                    self._log(f"  Found OpenVAS XML: {fp.name}")
                 elif low.endswith(".csv"):
                     if self._is_nessus_csv(fp):
                         sources.append(MergeSource("nessus_csv", fp))
@@ -284,6 +407,20 @@ class EngagementMerger:
             with open(csv_path, "r", errors="replace") as f:
                 header = f.readline().strip().lower()
                 return "plugin id" in header and ("risk" in header or "severity" in header)
+        except OSError:
+            return False
+
+    @staticmethod
+    def _is_openvas_xml(xml_path):
+        try:
+            with open(xml_path, "rb") as f:
+                chunk = f.read(4096)
+            if b'NessusClientData' in chunk or b'<nmaprun' in chunk:
+                return False
+            return ((b'<report' in chunk and b'<results>' in chunk) or
+                    b'gmp_response' in chunk or
+                    b'omp_response' in chunk or
+                    (b'<report' in chunk and b'<nvt' in chunk))
         except OSError:
             return False
 
@@ -556,7 +693,7 @@ class EngagementMerger:
 
         self._log("Mapping source scopes...")
         for src in sources:
-            if not src.type.startswith("nessus"):
+            if not src.type.startswith("nessus") and not src.type.startswith("openvas"):
                 self._map_source_scopes(src)
 
         eng_dir = self._create_engagement(sources)
@@ -573,6 +710,11 @@ class EngagementMerger:
         if nessus_sources:
             nessus_scope = self._detect_nessus_scope(nessus_sources)
             all_scopes.setdefault(nessus_scope, set()).add("nessus")
+
+        openvas_sources = [s for s in sources if s.type.startswith("openvas")]
+        if openvas_sources:
+            openvas_scope = self._detect_openvas_scope(openvas_sources)
+            all_scopes.setdefault(openvas_scope, set()).add("openvas")
 
         if "external" in all_scopes and self._should_reclassify_as_internal(sources, nessus_sources):
             all_scopes["internal"] = all_scopes.pop("external")
@@ -594,10 +736,13 @@ class EngagementMerger:
                 if tool_id == "nessus":
                     self._merge_nessus(nessus_sources, dst_tool_dir)
                     continue
+                if tool_id == "openvas":
+                    self._merge_openvas(openvas_sources, dst_tool_dir)
+                    continue
 
                 src_dirs = []
                 for src in sources:
-                    if src.type.startswith("nessus"):
+                    if src.type.startswith("nessus") or src.type.startswith("openvas"):
                         continue
                     td = src.scopes.get(scope_key, {}).get(tool_id)
                     if td and td.exists():
@@ -615,6 +760,9 @@ class EngagementMerger:
         if nessus_sources:
             self._update_nessus_action_items(eng_dir)
             self._build_nessus_software_inventory(eng_dir, all_scopes)
+        if openvas_sources:
+            self._update_openvas_action_items(eng_dir)
+            self._build_openvas_software_inventory(eng_dir, all_scopes)
 
         self._log(f"Merge complete: {eng_dir}")
         self.cleanup()
@@ -1530,6 +1678,289 @@ class EngagementMerger:
                         with open(ss3_inv, "w") as fh:
                             json.dump(existing, fh, indent=2)
                 self._log(f"  Nessus software inventory: {len(inventory)} entries")
+
+    # ── OpenVAS merging ──────────────────────────────────────────
+
+    def _detect_openvas_scope(self, openvas_sources):
+        sample_ips = set()
+        for src in openvas_sources[:2]:
+            try:
+                tree = ET.parse(str(src.path))
+                for result in tree.getroot().iter("result"):
+                    host_el = result.find("host")
+                    if host_el is not None and host_el.text:
+                        ip = host_el.text.strip()
+                        if ip:
+                            sample_ips.add(ip)
+                        if len(sample_ips) >= 50:
+                            break
+            except ET.ParseError:
+                pass
+        if sample_ips and all(_is_rfc1918(ip) for ip in sample_ips):
+            self._log("  OpenVAS targets are RFC1918 → internal scope")
+            return "internal"
+        return "external"
+
+    def _merge_openvas(self, openvas_sources, dst_dir):
+        self._log(f"  Merging {len(openvas_sources)} OpenVAS source(s)...")
+        originals_dir = dst_dir / "originals"
+        originals_dir.mkdir(exist_ok=True)
+        for src in openvas_sources:
+            shutil.copy2(src.path, originals_dir / src.path.name)
+
+        all_findings = []
+        for src in openvas_sources:
+            ref = f"originals/{src.path.name}"
+            parsed = self._parse_openvas_xml(src.path)
+            for f in parsed:
+                f["output_file"] = ref
+            all_findings.extend(parsed)
+
+        deduped = self._dedup_openvas(all_findings)
+        self._log(f"    {len(all_findings)} OpenVAS findings → {len(deduped)} after dedup")
+
+        with open(dst_dir / "findings.json", "w") as f:
+            json.dump(deduped, f, indent=2)
+        self._write_nessus_csv(deduped, dst_dir / "findings.csv")
+
+    def _parse_openvas_xml(self, xml_path):
+        findings = []
+        try:
+            tree = ET.parse(str(xml_path))
+            root = tree.getroot()
+        except ET.ParseError:
+            self._log(f"    WARN: Could not parse OpenVAS XML {xml_path.name}")
+            return findings
+
+        results_elem = root.find(".//results") or root
+        for result in results_elem.iter("result"):
+            nvt = result.find("nvt")
+            oid = nvt.get("oid", "") if nvt is not None else ""
+            if oid in _OPENVAS_SCANNER_NVTS:
+                continue
+
+            threat = (result.findtext("threat") or "").strip()
+            if threat.lower() in ("log", "debug", "false positive", ""):
+                continue
+
+            severity_text = (result.findtext("severity") or "0")
+            risk = _openvas_cvss_to_risk(severity_text)
+            if risk == "INFO":
+                continue
+
+            name = (result.findtext("name") or "").strip()
+            host_el = result.find("host")
+            host_ip = host_el.text.strip() if host_el is not None and host_el.text else ""
+            hostname_el = host_el.find("hostname") if host_el is not None else None
+            hostname = hostname_el.text.strip() if hostname_el is not None and hostname_el.text else ""
+
+            port_str = (result.findtext("port") or "0")
+            port = 0
+            protocol = "tcp"
+            if "/" in port_str:
+                parts = port_str.split("/")
+                try:
+                    port = int(parts[0])
+                except ValueError:
+                    pass
+                if len(parts) > 1:
+                    protocol = parts[1].lower()
+            else:
+                try:
+                    port = int(port_str)
+                except ValueError:
+                    pass
+
+            description = (result.findtext("description") or "").strip()
+            solution = ""
+            tags_str = ""
+            if nvt is not None:
+                solution = (nvt.findtext("solution") or "").strip()
+                tags_str = (nvt.findtext("tags") or "")
+
+            cves = []
+            refs = result.find("nvt/refs") if nvt is not None else None
+            if refs is not None:
+                for ref in refs.iter("ref"):
+                    if ref.get("type") == "cve" and ref.get("id"):
+                        cves.append(ref.get("id"))
+
+            tags = {}
+            if tags_str:
+                for part in tags_str.split("|"):
+                    if "=" in part:
+                        k, v = part.split("=", 1)
+                        tags[k.strip()] = v.strip()
+
+            cvss_score = None
+            cvss_vector = ""
+            try:
+                cvss_score = float(severity_text)
+            except (TypeError, ValueError):
+                pass
+            cvss_vector = tags.get("cvss_base_vector", "")
+
+            title = _OPENVAS_TITLE_MAP_LOWER.get(name.strip().lower(), name)
+            svc_name = _WELL_KNOWN_PORTS.get(port, "")
+
+            finding = {
+                "title": title,
+                "datetime": datetime.now().isoformat(),
+                "ip": host_ip,
+                "port": port,
+                "hostname": hostname,
+                "risk": risk,
+                "command": f"OpenVAS NVT {oid}",
+                "description": tags.get("summary", description) or description,
+                "output": description[:4096],
+                "cves": ",".join(cves),
+                "sources": f"OpenVAS ({xml_path.name})",
+                "service": svc_name,
+                "output_file": "",
+                "affected": f"{host_ip}:{port}" if port else host_ip,
+                "exploitdb": False,
+                "metasploit": False,
+                "exploit_details": [],
+                "tool": "openvas",
+                "remediation": solution or tags.get("solution", ""),
+                "protocol": protocol,
+                "openvas_oid": oid,
+                "openvas_qod": tags.get("qod", ""),
+                "nessus_plugin_id": None,
+                "nessus_plugin_name": "",
+                "plugin_output": description,
+            }
+            if cvss_score is not None:
+                finding["cvss_score"] = cvss_score
+            if cvss_vector:
+                finding["cvss_vector"] = cvss_vector
+            if tags.get("insight"):
+                finding["description"] += f"\n\n{tags['insight']}"
+            if tags.get("impact"):
+                finding["impact"] = tags["impact"]
+            if tags.get("affected"):
+                finding["affected"] = tags["affected"]
+
+            findings.append(finding)
+        return findings
+
+    def _dedup_openvas(self, findings):
+        seen = {}
+        for f in findings:
+            key = (f.get("title", ""), f.get("ip", ""), f.get("port", 0),
+                   f.get("openvas_oid", ""))
+            if key not in seen:
+                seen[key] = f
+            else:
+                existing = seen[key]
+                e_risk = existing.get("risk", "INFO")
+                n_risk = f.get("risk", "INFO")
+                risk_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "INFO": 4}
+                if risk_order.get(n_risk, 4) < risk_order.get(e_risk, 4):
+                    seen[key] = f
+        return list(seen.values())
+
+    def _update_openvas_action_items(self, eng_dir):
+        for scope_dir in eng_dir.iterdir():
+            if not scope_dir.is_dir():
+                continue
+            ov_dir = scope_dir / TOOL_OUTPUT_DIRS.get("openvas", "openvas")
+            if not ov_dir.is_dir():
+                continue
+            fp = ov_dir / "findings.json"
+            if not fp.exists():
+                continue
+            try:
+                data = json.loads(fp.read_text())
+                findings = data if isinstance(data, list) else data.get("findings", [])
+            except (json.JSONDecodeError, OSError):
+                continue
+
+            ai_path = scope_dir / "action_items.json"
+            existing = []
+            if ai_path.exists():
+                try:
+                    existing = json.loads(ai_path.read_text())
+                except (json.JSONDecodeError, OSError):
+                    pass
+            existing_titles = {(a.get("title", ""), a.get("ip", ""),
+                               a.get("port", 0)) for a in existing}
+
+            added = 0
+            for f in findings:
+                risk = f.get("risk", "INFO")
+                if risk not in ("CRITICAL", "HIGH"):
+                    continue
+                key = (f.get("title", ""), f.get("ip", ""), f.get("port", 0))
+                if key in existing_titles:
+                    continue
+                ai = {
+                    "title": f.get("title", ""),
+                    "ip": f.get("ip", ""),
+                    "port": f.get("port", 0),
+                    "risk": risk,
+                    "source": "openvas",
+                    "description": f.get("description", ""),
+                    "remediation": f.get("remediation", ""),
+                    "datetime": f.get("datetime", ""),
+                    "status": "open",
+                }
+                existing.append(ai)
+                existing_titles.add(key)
+                added += 1
+
+            if added:
+                with open(ai_path, "w") as fh:
+                    json.dump(existing, fh, indent=2)
+                self._log(f"  OpenVAS action items: added {added} to {scope_dir.name}")
+
+    def _build_openvas_software_inventory(self, eng_dir, all_scopes):
+        for scope_key, tool_ids in all_scopes.items():
+            if "openvas" not in tool_ids:
+                continue
+            ov_dir = eng_dir / scope_key / TOOL_OUTPUT_DIRS.get("openvas", "openvas")
+            fp = ov_dir / "findings.json"
+            if not fp.exists():
+                continue
+            try:
+                data = json.loads(fp.read_text())
+                findings = data if isinstance(data, list) else data.get("findings", [])
+            except (json.JSONDecodeError, OSError):
+                continue
+
+            inv_map = {}
+            for f in findings:
+                output = f.get("output") or f.get("plugin_output") or ""
+                title = f.get("title") or ""
+                ip = f.get("ip") or ""
+                port = f.get("port", 0)
+                hostname = f.get("hostname") or ""
+                oid = f.get("openvas_oid") or ""
+                pairs = self._extract_sw_from_output(output, title)
+                for sw_name, version in pairs:
+                    key = (sw_name.lower(), ip, port)
+                    if key in inv_map:
+                        existing = inv_map[key]
+                        if oid and oid not in existing["method"]:
+                            existing["method"] += f"\n{oid}"
+                    else:
+                        inv_map[key] = {
+                            "software": sw_name,
+                            "version": version,
+                            "os": None,
+                            "ip": ip,
+                            "port": port,
+                            "hostname": hostname,
+                            "method": f"OpenVAS NVT {oid}" if oid else "OpenVAS",
+                            "datetime": f.get("datetime", ""),
+                        }
+
+            inventory = list(inv_map.values())
+            if inventory:
+                inv_path = ov_dir / "software_inventory.json"
+                with open(inv_path, "w") as fh:
+                    json.dump(inventory, fh, indent=2)
+                self._log(f"  OpenVAS software inventory: {len(inventory)} entries")
 
     # ── Target synthesis ──────────────────────────────────────
 

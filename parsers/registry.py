@@ -114,6 +114,8 @@ class ParserRegistry:
                       self._fp_nmap_xml, f"{P}.nmap", "NmapParser")
         self.register("nessus", "nessus", ["nessus", "xml"],
                       self._fp_nessus_xml, f"{P}.nessus", "NessusParser")
+        self.register("openvas", "openvas", ["xml"],
+                      self._fp_openvas_xml, f"{P}.openvas", "OpenVASParser")
         self.register("burp", "burp", ["xml"],
                       self._fp_burp_xml, f"{P}.burp", "BurpParser")
         self.register("sslscan-xml", "sslscan", ["xml"],
@@ -196,6 +198,15 @@ class ParserRegistry:
     @staticmethod
     def _fp_nessus_xml(chunk, first_lines):
         return b'NessusClientData' in chunk
+
+    @staticmethod
+    def _fp_openvas_xml(chunk, first_lines):
+        if b'NessusClientData' in chunk or b'<nmaprun' in chunk:
+            return False
+        return ((b'<report' in chunk and b'<results>' in chunk) or
+                b'gmp_response' in chunk or
+                b'omp_response' in chunk or
+                (b'<report' in chunk and b'<nvt' in chunk))
 
     @staticmethod
     def _fp_burp_xml(chunk, first_lines):

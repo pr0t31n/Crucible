@@ -94,6 +94,7 @@ def create_app():
     from routes.targets import targets_bp
     from routes.intelligence import intelligence_bp
     from routes.nessus import nessus_bp
+    from routes.openvas import openvas_bp
     from routes.traffic import traffic_bp
     from routes.export import export_bp
     from routes.worker import worker_bp
@@ -114,7 +115,7 @@ def create_app():
 
     for bp in (auth_bp, home_bp, project_bp, console_bp, findings_bp,
                action_items_bp, settings_bp, logs_bp, targets_bp,
-               intelligence_bp, nessus_bp, traffic_bp, export_bp,
+               intelligence_bp, nessus_bp, openvas_bp, traffic_bp, export_bp,
                worker_bp, integration_bp, shell_bp, standalone_bp,
                report_bp, importer_bp, sessions_bp,
                attack_surface_bp, burp_import_bp, ai_surface_bp,

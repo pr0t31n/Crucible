@@ -517,9 +517,9 @@ def _normalize_title(title):
     return t.lower()
 
 
-def _is_nessus(finding):
+def _is_external_scanner(finding):
     tool = (finding.get("tool") or "").split(":")[0].lower()
-    return tool == "nessus"
+    return tool in ("nessus", "openvas")
 
 
 # ── Dedup / Merge ────────────────────────────────────────────
@@ -561,7 +561,7 @@ def deduplicate(findings, ip_fqdn_map=None):
                 aff, f.get("hostname"), f.get("ip"),
                 str(f.get("port") or "0"),
             )
-        if _is_nessus(f):
+        if _is_external_scanner(f):
             nessus.append(f)
         else:
             pr0t31n.append(f)

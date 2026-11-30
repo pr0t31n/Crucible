@@ -48,6 +48,7 @@ TOOLS = {
     "aether_u": {"name": "Aether (UWB)",       "key": "AW", "domain": "wireless", "script": TOOL_DIR / "Aether-U/aether_u.py",          "sudo": True,  "group": "wireless", "desc": "Ultra-Wideband security analysis"},
     "authprobe":{"name": "AuthProbe",      "key": "AP", "domain": "recon",    "script": TOOL_DIR / "AuthProbe/authprobe.py",         "sudo": False, "group": "any",      "desc": "Authentication mechanism detection"},
     "nessus":   {"name": "Nessus",         "key": "NE", "domain": "vuln",     "script": None,                                       "sudo": False, "group": "any",      "desc": "Vulnerability scanning (external)"},
+    "openvas":  {"name": "OpenVAS",        "key": "OV", "domain": "vuln",     "script": None,                                       "sudo": False, "group": "any",      "desc": "Vulnerability scanning (OpenVAS/GVM)"},
     "bastion":  {"name": "Bastion",        "key": "BA", "domain": "firewall", "script": TOOL_DIR / "Bastion/bastion.py",             "sudo": False, "group": "any",      "desc": "Firewall configuration audit"},
     "forge":    {"name": "Forge",          "key": "FG", "domain": "cloud",    "script": TOOL_DIR / "Forge/forge.py",                 "sudo": False, "group": "any",      "desc": "Cloud infrastructure security audit"},
     "quill":    {"name": "Quill",          "key": "QU", "domain": "mobile",   "script": TOOL_DIR / "Quill/quill.py",                 "sudo": False, "group": "any",      "desc": "Mobile application security analysis"},
@@ -78,7 +79,7 @@ AETHER_TOOLS = {"aether", "aether_b", "aether_z", "aether_u"}
 # any    — independent tools, can run alongside anything
 PARALLEL_GROUPS = {
     "exclusive": {"ss3", "fracture", "siphon", "forge"} | AETHER_TOOLS,
-    "any":       {"trawler", "auger", "authprobe", "nessus", "bastion", "quill", "isotope", "dredge", "vault", "pain",
+    "any":       {"trawler", "auger", "authprobe", "nessus", "openvas", "bastion", "quill", "isotope", "dredge", "vault", "pain",
                   "nuclei", "testssl", "sslscan", "droopescan", "dnstwist",
                   "xurlfind3r", "emailharvester", "asnmap", "webanalyze", "deps"},
 }
@@ -88,7 +89,7 @@ OSIFT_COMPAT = frozenset({"ss3"})
 # Tools eligible for auto-queue (pr0t31n tools + Nessus)
 AUTO_QUEUE_TOOLS = {
     "ss3", "osift", "fracture", "siphon", "auger", "trawler",
-    "authprobe", "nessus", "bastion", "forge", "quill", "isotope", "dredge", "vault", "pain",
+    "authprobe", "nessus", "openvas", "bastion", "forge", "quill", "isotope", "dredge", "vault", "pain",
 } | AETHER_TOOLS
 
 # ── Environment variables per tool ───────────────────────────
@@ -105,6 +106,7 @@ TOOL_ENV = {
     "aether_u": {"CRUCIBLE_MANAGED": "1", "PYTHONUNBUFFERED": "1"},
     "authprobe":{"PYTHONUNBUFFERED": "1"},
     "nessus":   {},
+    "openvas":  {},
     "bastion":  {"CRUCIBLE_MANAGED": "1", "PYTHONUNBUFFERED": "1"},
     "forge":    {"CRUCIBLE_MANAGED": "1", "PYTHONUNBUFFERED": "1"},
     "quill":    {"CRUCIBLE_MANAGED": "1", "PYTHONUNBUFFERED": "1"},
@@ -129,7 +131,7 @@ TOOL_SETTINGS_PREFIX = {
     "ss3": "ss", "osift": "os", "trawler": "tr",
     "fracture": "fr", "siphon": "si", "auger": "au",
     "aether": "ae", "aether_b": "ab", "aether_z": "az", "aether_u": "aw",
-    "authprobe": "ap", "nessus": "nessus",
+    "authprobe": "ap", "nessus": "nessus", "openvas": "openvas",
     "bastion": "ba", "forge": "fg", "quill": "qu", "isotope": "is", "dredge": "dg", "vault": "vt", "pain": "pi",
     "nuclei": "nu", "testssl": "ts", "sslscan": "sl", "droopescan": "ds",
     "dnstwist": "dt", "xurlfind3r": "xu", "emailharvester": "eh",
@@ -176,7 +178,7 @@ TOOL_OUTPUT_DIRS = {
     "aether": "aether", "aether_b": "aether_b", "aether_z": "aether_z",
     "aether_u": "aether_u",
     "bastion": "bastion", "forge": "forge", "quill": "quill", "isotope": "isotope", "dredge": "dredge", "vault": "vault", "pain": "pain",
-    "authprobe": "authprobe", "nessus": "nessus",
+    "authprobe": "authprobe", "nessus": "nessus", "openvas": "openvas",
     "nuclei": "nuclei", "testssl": "testssl", "sslscan": "sslscan",
     "droopescan": "droopescan", "dnstwist": "dnstwist", "xurlfind3r": "xurlfind3r",
     "emailharvester": "emailharvester", "asnmap": "asnmap", "webanalyze": "webanalyze",
@@ -186,6 +188,10 @@ TOOL_OUTPUT_DIRS = {
 # ── Nessus defaults ──────────────────────────────────────────
 NESSUS_DEFAULT_PORT = 8834
 NESSUS_POLL_INTERVAL = 30
+
+# ── OpenVAS/GVM defaults ───────────────────────────────────────
+GVM_DEFAULT_SOCKET = "/run/gvmd/gvmd.sock"
+GVM_POLL_INTERVAL = 30
 
 # ── Risk levels (canonical set) ─────────────────────────────
 VALID_RISKS = {"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"}
@@ -209,6 +215,7 @@ IMPORT_MAX_CONCURRENT = 3
 IMPORT_TOOL_MAP = {
     "nmap": "ss3",
     "nessus": "nessus",
+    "openvas": "openvas",
     "nuclei": "fracture",
     "testssl": "ss3",
     "sslscan": "ss3",
