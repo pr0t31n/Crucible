@@ -73,15 +73,15 @@ _NESSUS_TITLE_MAP = {
     "SSL DROWN Attack Vulnerability (Decrypting RSA with Obsolete and Weakened eNcryption)":
         "SSL/TLS Vulnerability: DROWN",
     "SSL Version 2 and 3 Protocol Detection":
-        "SSL/TLS Vulnerability: SSLv2/SSLv3 is Deprecated",
+        "Deprecated Protocol Enabled: SSLv2/SSLv3",
     "TLS Version 1.0 Protocol Detection":
-        "SSL/TLS Vulnerability: TLSv1.0 is Deprecated",
+        "Deprecated Protocol Enabled: TLSv1.0",
     "TLS Version 1.1 Protocol Deprecated":
-        "SSL/TLS Vulnerability: TLSv1.1 is Deprecated",
+        "Deprecated Protocol Enabled: TLSv1.1",
     "TLS Version 1.1 Deprecated Protocol":
-        "SSL/TLS Vulnerability: TLSv1.1 is Deprecated",
+        "Deprecated Protocol Enabled: TLSv1.1",
     "TLS Version 1.1 Protocol Detection":
-        "SSL/TLS Vulnerability: TLSv1.1 is Deprecated",
+        "Deprecated Protocol Enabled: TLSv1.1",
     "SSL RC4 Cipher Suites Supported (Bar Mitzvah)":
         "SSL/TLS Ciphers: Obsolete Cipher — RC4",
     "SSL Weak Cipher Suites Supported":
@@ -187,9 +187,9 @@ _OPENVAS_TITLE_MAP = {
     "SSL/TLS: Server Certificate / Certificate in Chain with RSA Key with less than 2048 bits":
         "SSL/TLS Certificate: Short Key Length",
     "SSL/TLS: Deprecated SSLv2 and SSLv3 Protocol Detection":
-        "SSL/TLS Vulnerability: SSLv2/SSLv3 is Deprecated",
+        "Deprecated Protocol Enabled: SSLv2/SSLv3",
     "SSL/TLS: Deprecated TLSv1.0 and TLSv1.1 Protocol Detection":
-        "SSL/TLS Vulnerability: TLSv1.0/TLSv1.1 is Deprecated",
+        "Deprecated Protocol Enabled: TLSv1.0/TLSv1.1",
     "SSL/TLS: Diffie-Hellman Key Exchange Insufficient DH Group Strength Vulnerability":
         "SSL/TLS Vulnerability: LOGJAM",
     "SSL/TLS: Report Weak Cipher Suites":

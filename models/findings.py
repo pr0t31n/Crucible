@@ -160,14 +160,16 @@ def load_all_findings(project):
 # ── Title Normalization ──────────────────────
 
 _TITLE_RENAMES = [
-    # Full-title rewrites (must come before generic TLS normalizers)
-    (re.compile(r'^TLS Version 1\.1 Deprecated Protocol$', re.IGNORECASE), 'SSL/TLS Vulnerability: TLSv1.1 is Deprecated'),
-    (re.compile(r'^TLS Version 1\.0 Deprecated Protocol$', re.IGNORECASE), 'SSL/TLS Vulnerability: TLSv1.0 is Deprecated'),
-    (re.compile(r'^Deprecated Protocol Enabled:\s*TLS\s*v?\s*1[\s.]0$', re.IGNORECASE), 'SSL/TLS Vulnerability: TLSv1.0 is Deprecated'),
-    (re.compile(r'^Deprecated Protocol Enabled:\s*TLS\s*v?\s*1[\s.]1$', re.IGNORECASE), 'SSL/TLS Vulnerability: TLSv1.1 is Deprecated'),
-    (re.compile(r'^Deprecated Protocol Enabled:\s*SSLv2/SSLv3$', re.IGNORECASE), 'SSL/TLS Vulnerability: SSLv2/SSLv3 is Deprecated'),
-    (re.compile(r'^SSL/TLS: TLSv1\.3 Not Supported$', re.IGNORECASE), 'SSL/TLS Vulnerability: TLSv1.3 Not Supported'),
-    (re.compile(r'^SSL/TLS Certificate Information$', re.IGNORECASE), 'Discovery: SSL/TLS Certificate'),
+    # Nessus/third-party titles → Fracture-aligned canonical form
+    (re.compile(r'^TLS Version 1\.1 (?:Deprecated )?Protocol(?:\s+Detection)?$', re.IGNORECASE), 'Deprecated Protocol Enabled: TLSv1.1'),
+    (re.compile(r'^TLS Version 1\.0 (?:Deprecated )?Protocol(?:\s+Detection)?$', re.IGNORECASE), 'Deprecated Protocol Enabled: TLSv1.0'),
+    (re.compile(r'^SSL Version 2 and 3 Protocol Detection$', re.IGNORECASE), 'Deprecated Protocol Enabled: SSLv2/SSLv3'),
+    # Legacy "SSL/TLS Vulnerability: ... is Deprecated" → canonical
+    (re.compile(r'^SSL/TLS Vulnerability:\s*SSLv2/SSLv3 is Deprecated$', re.IGNORECASE), 'Deprecated Protocol Enabled: SSLv2/SSLv3'),
+    (re.compile(r'^SSL/TLS Vulnerability:\s*TLSv?1\.0 is Deprecated$', re.IGNORECASE), 'Deprecated Protocol Enabled: TLSv1.0'),
+    (re.compile(r'^SSL/TLS Vulnerability:\s*TLSv?1\.1 is Deprecated$', re.IGNORECASE), 'Deprecated Protocol Enabled: TLSv1.1'),
+    (re.compile(r'^SSL/TLS: TLSv1\.3 Not Supported$', re.IGNORECASE), 'SSL/TLS Configuration: TLS 1.3 Not Supported'),
+    (re.compile(r'^SSL/TLS Certificate Information$', re.IGNORECASE), 'SSL/TLS Certificate: Information'),
     (re.compile(r'^Web Page Identified$', re.IGNORECASE), 'Discovery: Web Page Identified'),
     (re.compile(r'^Hostname Identified$', re.IGNORECASE), 'Discovery: Hostname Identified'),
     (re.compile(r'^Open Ports Identified$', re.IGNORECASE), 'Discovery: Open Ports'),
