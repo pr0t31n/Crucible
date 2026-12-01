@@ -549,6 +549,10 @@ def _sync_scope_to_tool_settings(data, project):
                 si_ts["api_base_url"] = si_urls[0]
                 si_ts["api_base_urls"] = si_urls[1:]
                 _si_disk_changed = True
+        si_env = scope_def.get("siphon_environment", "")
+        if si_env and si_env in ("production", "non-production"):
+            si_ts["environment"] = si_env
+            _si_disk_changed = True
         si_auth = scope_def.get("siphon_auth")
         if si_auth:
             si_ts["auth"] = si_auth
@@ -570,6 +574,8 @@ def _sync_scope_to_tool_settings(data, project):
                     if si_urls:
                         disk_settings["api_base_url"] = si_urls[0]
                         disk_settings["api_base_urls"] = si_urls[1:]
+                    if si_env:
+                        disk_settings["environment"] = si_env
                     if si_auth:
                         disk_settings.setdefault("scan", {})["auth"] = si_auth
                         disk_settings["auth"] = si_auth

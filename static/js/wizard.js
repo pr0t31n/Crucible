@@ -992,6 +992,7 @@
     if (_sec('scopeSiphonSection')) {
       addR(sg,'API URLs',valOf('apiUrls'));
       addR(sg,'API Specs',apiFiles.length ? apiFiles.map(function(f){return f.name;}).join(', ') : '');
+      addR(sg,'Environment',(document.getElementById('siEnvironment')||{}).value||'non-production');
       var siR = getRoles('si');
       addR(sg,'Siphon Roles', siR.length ? siR.map(function(r){return r.role+' ('+r.username+')';}).join(', ') : '—');
       if (_savedAuth.siphon) addR(sg,'Siphon Auth','Saved ('+(_savedAuth.siphon.method||'none')+')');
@@ -1530,6 +1531,7 @@
         api_urls: textToArray('apiUrls'),
         api_specs: apiFiles.map(function(f){return f.name;}),
         siphon_roles: getRoles('si'),
+        siphon_environment: (document.getElementById('siEnvironment') || {}).value || 'non-production',
         siphon_auth: _savedAuth.siphon || null,
         domains: textToArray('domains'),
         osift_api_key_file: (document.getElementById('osiftApiKeyFile') || {}).value || '',
@@ -2250,6 +2252,10 @@
   if (EDIT_MODE) {
     if (_cfg.fractureAuth) _savedAuth.fracture = _cfg.fractureAuth;
     if (_cfg.siphonAuth) _savedAuth.siphon = _cfg.siphonAuth;
+    if (_cfg.siphonEnvironment) {
+      var _siEnv = document.getElementById('siEnvironment');
+      if (_siEnv) _siEnv.value = _cfg.siphonEnvironment;
+    }
     (_cfg.fractureRoles || []).forEach(function(r) { addRoleRow('fr', r.role, r.username, r.password); });
     (_cfg.siphonRoles || []).forEach(function(r) { addRoleRow('si', r.role, r.username, r.password); });
     if (_cfg.fractureUnauthenticated) {
