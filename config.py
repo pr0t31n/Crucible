@@ -192,6 +192,7 @@ NESSUS_POLL_INTERVAL = 30
 # ── OpenVAS/GVM defaults ───────────────────────────────────────
 GVM_DEFAULT_SOCKET = "/run/gvmd/gvmd.sock"
 GVM_DEFAULT_PORT = 9390
+GVM_DEFAULT_PORT = 9390
 GVM_POLL_INTERVAL = 30
 
 # ── Risk levels (canonical set) ─────────────────────────────
