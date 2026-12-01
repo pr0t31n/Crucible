@@ -227,8 +227,21 @@ def _api_endpoint(db, row):
     status_code = r.pop("status_code", None)
     content_type = r.pop("content_type", "")
     source = r.pop("source", "")
-    db.add_structure_url(url=url, method=method, status_code=status_code,
-                         content_type=content_type, source=source)
+    auth_required = r.pop("auth_required", None)
+    from_spec = r.pop("from_spec", None)
+    target_url = r.pop("target_url", None)
+    scope_id = r.pop("_scope_id", None)
+    kw = dict(url=url, method=method, status_code=status_code,
+              content_type=content_type, source=source)
+    if auth_required is not None:
+        kw["auth_required"] = int(bool(auth_required))
+    if from_spec is not None:
+        kw["from_spec"] = int(bool(from_spec))
+    if target_url:
+        kw["target_url"] = target_url
+    if scope_id is not None:
+        kw["scope_id"] = scope_id
+    db.add_structure_url(**kw)
 
 def _access_matrix(db, row):
     r = _clean(row)
