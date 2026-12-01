@@ -579,7 +579,7 @@ def deduplicate(findings, ip_fqdn_map=None):
         else:
             seen[key] = f
             result.append(f)
-            ts = (key[0], key[2], key[3])
+            ts = (key[0], key[2], key[3], key[4])
             if ts not in ts_index:
                 ts_index[ts] = key
 
@@ -587,11 +587,12 @@ def deduplicate(findings, ip_fqdn_map=None):
         ntitle = _normalize_title(f.get("title") or "")
         scope = (f.get("scope") or f.get("_scope") or "").lower()
         oos = "oos" if f.get("oos") else ""
-        ts = (ntitle, scope, oos)
+        aff = (f.get("affected") or f.get("ip") or "").strip().lower()
+        ts = (ntitle, scope, oos, aff)
         if ts in ts_index:
             _merge_finding(seen[ts_index[ts]], f, nessus_secondary=True)
         else:
-            nk = (ntitle, "nessus", scope, oos)
+            nk = (ntitle, "nessus", scope, oos, aff)
             if nk in seen:
                 _merge_finding(seen[nk], f)
             else:
@@ -710,7 +711,8 @@ def _dedup_key(finding):
     tool = _TOOL_ALIAS.get(tool, tool)
     scope = (finding.get("scope") or finding.get("_scope") or "").lower()
     oos = "oos" if finding.get("oos") else ""
-    return (ntitle, tool, scope, oos)
+    aff = (finding.get("affected") or finding.get("ip") or "").strip().lower()
+    return (ntitle, tool, scope, oos, aff)
 
 
 _CROSS_ENRICH_FIELDS = (

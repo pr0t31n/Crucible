@@ -1375,6 +1375,9 @@ class ActionEngine:
         ip = finding.get("ip", "")
         if not ip:
             ip = finding.get("hostname", "") or finding.get("affected", "")
+        if ip:
+            import re as _re
+            ip = _re.sub(r'^https?://', '', ip).split('/')[0].rstrip(':')
         port = finding.get("port", "")
         if ip and port and str(port) != "0":
             service = (finding.get("service") or "").lower()
@@ -1853,7 +1856,21 @@ class ActionEngine:
             targets = [targets]
         targets = list(targets) if targets else []
 
+        detected_tech = set()
+        if project:
+            for t in (project.get("detected_technologies") or []):
+                detected_tech.add(str(t).lower())
+            for f in (project.get("findings") or []):
+                svc = (f.get("service") or "").lower()
+                if svc:
+                    detected_tech.add(svc)
+
+        emitted = 0
         for chk in checks:
+            req = chk.get("requires_tech")
+            if req and isinstance(req, list):
+                if not any(rt.lower() in detected_tech for rt in req):
+                    continue
             item = {
                 "type": "manual_check",
                 "title": chk.get("title", ""),
@@ -1875,11 +1892,13 @@ class ActionEngine:
                     "target_resolutions": {},
                 },
             }
+            emitted += 1
             if _collector is not None:
                 _collector.append(item)
             else:
                 items.append(item)
-        log.info("Emitted %d manual checks for %s", len(checks), source_tool)
+        log.info("Emitted %d/%d manual checks for %s", emitted, len(checks),
+                 source_tool)
         return items
 
     # ── Post-completion batch processing ───────────────────────────────

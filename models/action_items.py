@@ -105,6 +105,8 @@ _VALID_OOS_TOOLS = frozenset({"ss3", "fracture", "siphon"})
 def _item_ip(item):
     ip = item.get("ip")
     if ip and isinstance(ip, str):
+        import re as _re
+        ip = _re.sub(r'^https?://', '', ip).split('/')[0].rstrip(':')
         return ip.strip().lower()
     target = item.get("target", "")
     if not target:
