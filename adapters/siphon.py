@@ -162,6 +162,46 @@ class SiphonAdapter(ToolAdapter):
              "type": "auth_matrix"},
         ]}
 
+    # ── format conversion (flat UI ↔ Siphon nested scan/engagement) ──
+
+    _ENGAGEMENT_KEYS = frozenset({
+        "consultant", "client_name", "client_short",
+        "email", "consultant_email", "start_date", "end_date",
+    })
+    _PASS_THROUGH_KEYS = frozenset({
+        "output_dir", "auth_matrix",
+    })
+
+    def to_tool_format(self, settings):
+        scan = {}
+        engagement = {}
+        rest = {}
+        for k, v in settings.items():
+            if k in self._ENGAGEMENT_KEYS:
+                engagement[k] = v
+            elif k in self._PASS_THROUGH_KEYS:
+                rest[k] = v
+            else:
+                scan[k] = v
+        out = {}
+        if engagement:
+            out["engagement"] = engagement
+        if scan:
+            out["scan"] = scan
+        out.update(rest)
+        return out
+
+    def from_tool_format(self, settings):
+        flat = {}
+        for k, v in settings.items():
+            if k == "scan" and isinstance(v, dict):
+                flat.update(v)
+            elif k == "engagement" and isinstance(v, dict):
+                flat.update(v)
+            else:
+                flat[k] = v
+        return flat
+
     # ── findings loader ─────────────────────────────────────────
 
     def load_findings(self, project_dir, tool_output_dir):
